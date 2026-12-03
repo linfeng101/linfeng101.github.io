@@ -1,0 +1,17 @@
+name: Public blog health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+permissions:
+  contents: read
+jobs:
+  health:
+    if: github.ref == 'refs/heads/main' && vars.BLOG_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: scripts/smoke.sh https://linfeng101.github.io

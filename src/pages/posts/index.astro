@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('posts', ({ data }) => data.published)).sort((a,b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
+---
+<Base title="文章" description="个人博客文章目录。">
+  <h1>文章</h1>
+  {posts.length ? <ul class="listing">{posts.map(({ id, data }) => <li class="panel"><time datetime={data.date}>{data.date}</time><h2><a href={`/posts/${id}/`}>{data.title}</a></h2><p>{data.description}</p></li>)}</ul> : <p>暂时没有文章。</p>}
+</Base>

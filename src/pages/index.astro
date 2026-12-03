@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const [latest] = (await getCollection('posts', ({data}) => data.published)).sort((a,b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
+---
+<Base title="个人博客" description="一个尚未确定主题的个人博客。">
+  <section class="hero">
+    <p class="label">BLOG / 001</p>
+    <h1>个人博客</h1>
+    <p>先把网站跑起来，想写什么，慢慢决定。</p>
+    {latest ? <a class="button" href={`/posts/${latest.id}/`}>阅读最新文章 <span aria-hidden="true">↗</span></a> : <a class="button" href="/posts/">浏览文章</a>}
+  </section>
+  <section class="panel" aria-labelledby="recent"><h2 id="recent">从这里开始</h2><p>目前使用示例内容验证发布流程。文章保存在 Markdown 文件里，页面样式可以独立调整。</p><a href="/posts/">查看文章列表</a></section>
+</Base>
