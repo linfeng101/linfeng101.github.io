@@ -258,7 +258,7 @@ export default defineConfig({
             'astro:build:done': async ({ dir }) => {
                 const noticesDir = fileURLToPath(new URL("licenses/", dir));
                 await fs.mkdir(noticesDir, { recursive: true });
-                for (const file of ["Inter-OFL.txt", "Playfair-Display-OFL.txt", "React-Bits.txt", "Remix-Icon.txt"]) {
+                for (const file of ["Inter-OFL.txt", "Playfair-Display-OFL.txt", "React-Bits.txt", "Remix-Icon.txt", "KaTeX.txt", "KaTeX-Fonts.txt"]) {
                     await fs.copyFile(path.join("docs", "licenses", file), path.join(noticesDir, file));
                 }
                 await fs.copyFile("LICENSE.upstream", path.join(noticesDir, "Growing-Galaxy.txt"));
