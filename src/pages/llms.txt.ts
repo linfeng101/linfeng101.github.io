@@ -17,11 +17,9 @@ export async function GET() {
 - [Traces](${site}/traces)
 - [About](${site}/about)
 
-## LLM & AI Services
+## Content Index
 
-- [MCP Server](${site}/mcp) - Model Context Protocol entry point.
-- [MCP Context](${site}/mcp/context) - Content retrieval endpoint.
-- [LLMs Full Index](${site}/llms-full.txt) - Complete index of all documents with raw markdown links.
+- [LLMs Full Index](${site}/llms-full.txt) - Complete index of public content with raw Markdown links where available.
 
 `;
 

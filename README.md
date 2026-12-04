@@ -1,6 +1,6 @@
 # 个人博客 · Growing Galaxy 迁移分支
 
-这是个人数字空间的开发候选，名称、作者与社交链接尚未定稿。现有 v0.1.0 生产发布保持独立。上游版本、测试、发布与回滚见 [迁移记录](docs/PHASE03-GROWING-GALAXY.md)，许可和素材说明见 [第三方清单](docs/THIRD-PARTY.md)。
+这是个人数字空间的开发候选，名称、作者与社交链接尚未定稿。现有 v0.1.0 生产发布保持独立。上游版本、测试、发布与回滚见 [迁移记录](docs/PHASE03-GROWING-GALAXY.md)，许可和素材说明见 [第三方清单](docs/THIRD-PARTY.md)。日常分支、PR、人工验收、上线和回滚按 [开发发布规范](docs/DEVELOPMENT-RELEASE.md) 执行。
 
 ## 本地运行
 

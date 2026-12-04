@@ -40,3 +40,13 @@ test('feeds, site map and search index use the approved domain and canonical pat
   assert.ok(gallery.includes(`${site}/demo-gallery/`));
   await access(new URL('pagefind/pagefind.js', dist));
 });
+
+test('content discovery only advertises generated raw and website URLs', async () => {
+  const manifests = (await read('llms.txt')) + '\n' + (await read('llms-full.txt'));
+  assert.ok(manifests.includes('/raw/blog/2026/observatory-preview.mdx'));
+  assert.doesNotMatch(manifests, /\/mcp(?:[\s/)])|\/raw\/traces\//);
+  for (const [, href] of manifests.matchAll(/\]\((https:\/\/linfeng101\.github\.io\/[^(\s)]+)\)/g)) {
+    const p = new URL(href).pathname.slice(1);
+    await access(new URL(/\.[a-z]+$/i.test(p) ? p : p.replace(/\/$/, '') + '/index.html', dist));
+  }
+});
