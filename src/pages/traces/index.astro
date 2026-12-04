@@ -1,0 +1,60 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { SITE_CONFIG } from "@/config";
+import { getCollection } from "astro:content";
+import TracesExplorer, { type TraceYear } from "@/components/traces/TracesExplorer";
+import TextReveal from "@/components/ui/TextReveal";
+
+const allTraces = await getCollection("traces");
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const groups = new Map<number, TraceYear["destinations"]>();
+for (const trace of allTraces.sort((a, b) => b.data.endDate.valueOf() - a.data.endDate.valueOf())) {
+    const year = trace.data.endDate.getUTCFullYear();
+    const destinations = groups.get(year) || [];
+    destinations.push({
+        id: trace.id,
+        name: trace.data.site_name || trace.data.title,
+        environment: trace.data.baseline.environment,
+        coordinates: trace.data.baseline.coordinates,
+        dateStr: trace.data.date,
+        description: (trace.body || "").trim().split(/\n\s*\n/, 1)[0] || "",
+        detailUrl: `${base}/traces/${trace.id}/`,
+    });
+    groups.set(year, destinations);
+}
+const traceYears: TraceYear[] = Array.from(groups, ([year, destinations]) => ({ year, destinations }));
+---
+
+<Layout title={`足迹 // ${SITE_CONFIG.title}`} description="以时间与地点整理的足迹档案。本预览使用演示条目和程序生成的路线示意图。">
+    <section class="max-w-6xl mx-auto w-full pt-1 sm:pt-2 md:pt-4 pb-16 sm:pb-20">
+        <div aria-hidden="true" class="hidden md:flex fixed top-0 right-0 h-screen z-[-10] select-none pointer-events-none overflow-hidden items-center justify-center">
+            <TextReveal client:load text="Traces" type="char"
+                className="font-bold text-black/[0.03] dark:text-white/[0.10] text-[8vh] sm:text-[10vh] lg:text-[18vh] leading-none whitespace-nowrap"
+                style={{ writingMode: "vertical-rl", textOrientation: "mixed" }} />
+        </div>
+
+        <header class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-10 mb-6 md:mb-12">
+            <div class="shrink-0">
+                <div class="flex items-center gap-2 mb-2">
+                    <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-black/40 dark:bg-white/40"></span>
+                    <span class="font-mono text-xs uppercase tracking-widest text-secondary-text">空间记录 / FIELD ARCHIVE</span>
+                </div>
+                <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal leading-tight tracking-tight text-primary-text">Traces<span aria-hidden="true">.</span><span class="sr-only"> 足迹</span></h1>
+            </div>
+            <div class="max-w-md md:text-right pb-0.5">
+                <p class="text-sm leading-relaxed text-secondary-text">按年份和地点翻阅记录。预览使用示例条目、示意路线，不代表真实行程。</p>
+                <p class="mt-2 text-[11px] font-mono text-secondary-text uppercase tracking-widest">// {allTraces.length} DEMO RECORDS</p>
+            </div>
+        </header>
+
+        <TracesExplorer client:load data={traceYears} />
+        <noscript>
+            <nav class="relative z-10 mt-5" aria-label="全部足迹样例">
+                <p class="mb-2">浏览器未启用脚本。可以直接打开以下记录：</p>
+                <ul class="list-disc space-y-2 pl-5">
+                    {traceYears.flatMap(group => group.destinations.map(item => <li><a class="underline" href={item.detailUrl}>{item.name} · {item.dateStr}</a></li>))}
+                </ul>
+            </nav>
+        </noscript>
+    </section>
+</Layout>

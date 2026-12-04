@@ -1,0 +1,136 @@
+---
+import { SITE_CONFIG } from "@/config";
+
+const { harmonicSystem } = SITE_CONFIG.homepage;
+---
+
+<svg
+    id="parametric-svg"
+    class="w-full h-full text-zinc-600 dark:text-zinc-200 group-hover:text-zinc-900 dark:group-hover:text-zinc-50 transition-colors duration-700"
+    viewBox="-120 -120 240 240"
+    fill="none"
+    aria-hidden="true"
+    data-seed={harmonicSystem.seed}
+    data-speed={harmonicSystem.speed}
+    xmlns="http://www.w3.org/2000/svg"
+>
+</svg>
+
+<script>
+    let dispose: (() => void) | undefined;
+    function init() {
+        dispose?.();
+        dispose = undefined;
+        const svgSection = document.getElementById("parametric-svg");
+        if (!svgSection) return;
+        const config = svgSection.dataset;
+
+        // Clear any existing paths for clean initialization
+        svgSection.innerHTML = "";
+
+        let timePhase = 0;
+
+        // Local constants
+        const ampPrimary = 75;
+        const ampSecondary = 35;
+        const resolution = 150;
+
+        const displaySeed = Number(config.seed) || 1234;
+        const currentSpeed = Number(config.speed) || 0.0042;
+
+        const baseOpacities = [1.0, 0.6, 0.2];
+        const systemLayers: { pathNode: SVGPathElement; params: {pX: number; pY: number; sX: number; sY: number; offset: number} }[] = [];
+
+        function seededRandom(seedVal: number) {
+            var x = Math.sin(seedVal) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function generateAllStrandParams(seed: number) {
+            const paramsList = [];
+            let s = seed;
+            for(let i = 0; i < 3; i++) {
+                const pX = Math.floor(seededRandom(s++) * 5) + 1;
+                const pY = Math.floor(seededRandom(s++) * 5) + 1;
+                const sX = Math.floor(seededRandom(s++) * 5) + 1;
+                const sY = Math.floor(seededRandom(s++) * 5) + 1;
+                const offset = seededRandom(s++) * Math.PI * 2;
+                paramsList.push({ pX, pY, sX, sY, offset });
+            }
+            return paramsList;
+        }
+
+        const initialParams = generateAllStrandParams(displaySeed);
+
+        for (let i = 0; i < 3; i++) {
+            const pathNode = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            pathNode.setAttribute("stroke", "currentColor");
+            pathNode.setAttribute("stroke-width", "0.35");
+            pathNode.setAttribute("stroke-linecap", "round");
+            pathNode.setAttribute("stroke-linejoin", "round");
+            pathNode.setAttribute("stroke-opacity", baseOpacities[i].toString());
+            pathNode.setAttribute("d", generatePath(initialParams[i], 0));
+            svgSection.appendChild(pathNode);
+
+            systemLayers.push({
+                pathNode: pathNode,
+                params: initialParams[i]
+            });
+        }
+
+        function generatePath(params: {pX: number; pY: number; sX: number; sY: number; offset: number}, globalPhase: number) {
+            const phase = globalPhase + params.offset;
+            const points = [];
+            for (let i = 0; i <= resolution; i++) {
+                const theta = (i / resolution) * Math.PI * 2;
+                const x = ampPrimary * Math.sin(params.pX * theta + phase) +
+                          ampSecondary * Math.cos(params.sX * theta - phase * 0.5);
+                const y = ampPrimary * Math.cos(params.pY * theta) +
+                          ampSecondary * Math.sin(params.sY * theta + phase * 0.8);
+
+                if (i === 0) {
+                    points.push(`M ${x.toFixed(2)} ${y.toFixed(2)}`);
+                } else {
+                    points.push(`L ${x.toFixed(2)} ${y.toFixed(2)}`);
+                }
+            }
+            return points.join(" ") + " Z";
+        }
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let frame: number | undefined;
+        let observer: IntersectionObserver | undefined;
+        const stop = () => {
+            if (frame !== undefined) cancelAnimationFrame(frame);
+            frame = undefined;
+        };
+        function animateSystem() {
+            if (!svgSection?.isConnected) return;
+            timePhase += currentSpeed;
+            for (const layer of systemLayers) {
+                layer.pathNode.setAttribute("d", generatePath(layer.params, timePhase));
+            }
+            frame = requestAnimationFrame(animateSystem);
+        }
+        function watch() {
+            stop();
+            observer?.disconnect();
+            if (reducedMotion.matches) return;
+            observer = new IntersectionObserver(([entry]) => {
+                if (entry?.isIntersecting && frame === undefined) frame = requestAnimationFrame(animateSystem);
+                if (!entry?.isIntersecting) stop();
+            });
+            observer.observe(svgSection!);
+        }
+        watch();
+        reducedMotion.addEventListener("change", watch);
+        dispose = () => {
+            stop();
+            observer?.disconnect();
+            reducedMotion.removeEventListener("change", watch);
+        };
+    }
+
+    document.addEventListener("astro:page-load", init);
+    document.addEventListener("astro:before-swap", () => dispose?.());
+</script>

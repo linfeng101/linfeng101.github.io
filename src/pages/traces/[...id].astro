@@ -1,0 +1,66 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { SITE_CONFIG } from "@/config";
+import { getCollection, render } from "astro:content";
+import CityRoadMap from "@/components/traces/CityRoadMap";
+import { RiArrowLeftLine } from "@remixicon/react";
+
+export async function getStaticPaths() {
+    return (await getCollection("traces")).map(trace => ({
+        params: { id: trace.id },
+        props: { trace },
+    }));
+}
+
+const { trace } = Astro.props;
+const { Content } = await render(trace);
+const tags = trace.data.tags ?? [];
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const selection = new URLSearchParams({ year: String(trace.data.endDate.getUTCFullYear()), id: trace.id });
+const returnPath = `${base}/traces/?${selection.toString()}`;
+---
+
+<Layout title={`${trace.data.title} // ${SITE_CONFIG.title}`}
+    description={`${trace.data.site_name || "足迹"}的演示记录，非真实行程。`}>
+    <div aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none opacity-10 dark:opacity-[0.15]"
+        style="mask-image:radial-gradient(ellipse 82% 78% at 53% 48%, black 33%, transparent 78%)">
+        <CityRoadMap client:load mapId={trace.id} ambient />
+    </div>
+    <article class="relative z-10 max-w-6xl mx-auto w-full pt-1 sm:pt-2 md:pt-4 pb-20 flex flex-col md:flex-row gap-6 md:gap-12 lg:gap-16 items-start">
+        <aside class="w-full md:w-48 lg:w-52 xl:w-56 shrink-0 md:sticky md:top-36 md:self-start">
+            <a href={returnPath} class="group inline-flex min-h-10 items-center gap-2 text-sm text-primary-text underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 rounded">
+                <RiArrowLeftLine aria-hidden="true" className="h-4 w-4 transition-transform group-hover:-translate-x-1 motion-reduce:transition-none" />
+                <span>返回足迹</span>
+            </a>
+            <dl class="hidden md:grid gap-5 mt-4 pt-5 border-t border-black/10 dark:border-white/15 text-sm">
+                <div><dt class="font-mono text-xs text-secondary-text">示例日期 / TIMELINE</dt><dd class="mt-1">{trace.data.date}</dd></div>
+                <div><dt class="font-mono text-xs text-secondary-text">地名参考坐标</dt><dd class="mt-1">{trace.data.baseline.coordinates}</dd></div>
+                <div><dt class="font-mono text-xs text-secondary-text">场景</dt><dd class="mt-1">{trace.data.baseline.environment}</dd></div>
+            </dl>
+        </aside>
+        <div class="flex-1 w-full min-w-0">
+            <header class="mb-5 md:mb-8">
+                <p class="font-mono text-xs uppercase tracking-widest text-secondary-text mb-2">◌ {trace.data.site_name || "空间记录"} / 演示记录</p>
+                <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl tracking-tight text-primary-text leading-tight">{trace.data.title}</h1>
+                <p class="mt-4 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-secondary-text md:hidden">
+                    <span>{trace.data.date}</span><span>{trace.data.baseline.environment}</span><span>{trace.data.baseline.coordinates}</span>
+                </p>
+            </header>
+            <figure class="mb-6 md:mb-8 overflow-hidden rounded-xl border border-black/10 bg-[#f4f4ef] text-zinc-800 dark:border-white/15 dark:bg-[#171c1a] dark:text-zinc-100">
+                <div class="h-60 sm:h-80">
+                    <CityRoadMap client:visible mapId={trace.id} />
+                </div>
+                <figcaption class="px-4 py-2.5 border-t border-black/10 dark:border-white/10 font-mono text-[11px]">程序生成示意图 · 非真实街道、非记录路线</figcaption>
+            </figure>
+            <div class="prose dark:prose-invert max-w-3xl prose-headings:font-sans prose-headings:font-medium prose-p:leading-relaxed">
+                <Content />
+            </div>
+            {tags.length > 0 && <ul aria-label="标签" class="mt-7 flex flex-wrap gap-2">
+                {tags.map(tag => <li class="rounded-full px-3 py-1 bg-black/[0.04] dark:bg-white/[0.08] border border-black/5 dark:border-white/10 text-xs font-mono">#{tag}</li>)}
+            </ul>}
+            <footer class="mt-12 pt-5 border-t border-black/10 dark:border-white/15 font-mono text-xs text-secondary-text">
+                DEMO // 内容仅用于展示档案版式，不代表站主经历。
+            </footer>
+        </div>
+    </article>
+</Layout>

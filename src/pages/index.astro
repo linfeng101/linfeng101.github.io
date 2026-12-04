@@ -1,14 +1,213 @@
 ---
-import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-const [latest] = (await getCollection('posts', ({data}) => data.published)).sort((a,b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
+import Layout from "@/layouts/Layout.astro";
+import { SITE_CONFIG } from "@/config";
+
+import {
+    Content as AboutContent,
+    frontmatter as aboutFrontmatter,
+} from "@/content/pages/about.md";
+
+import DecryptedText from "@/components/ui/DecryptedText";
+import CursorGlow from "@/components/ui/CursorGlow";
+import HarmonicSystemSVG from "@/components/ui/HarmonicSystemSVG.astro";
 ---
-<Base title="个人博客" description="一个尚未确定主题的个人博客。">
-  <section class="hero">
-    <p class="label">BLOG / 001</p>
-    <h1>个人博客</h1>
-    <p>先把网站跑起来，想写什么，慢慢决定。</p>
-    {latest ? <a class="button" href={`/posts/${latest.id}/`}>阅读最新文章 <span aria-hidden="true">↗</span></a> : <a class="button" href="/posts/">浏览文章</a>}
-  </section>
-  <section class="panel" aria-labelledby="recent"><h2 id="recent">从这里开始</h2><p>目前使用示例内容验证发布流程。文章保存在 Markdown 文件里，页面样式可以独立调整。</p><a href="/posts/">查看文章列表</a></section>
-</Base>
+
+<Layout
+    title={`HOME // ${SITE_CONFIG.title}`}
+    description={SITE_CONFIG.description}
+>
+    <!-- Cursor Glow (Desktop only: mobile has no cursor) -->
+    <CursorGlow
+        client:media="(min-width: 768px)"
+    />
+
+    <!-- Background Layer -->
+    <div
+        class="fixed inset-0 flex items-center justify-center md:items-end md:justify-end z-[-1] pointer-events-none opacity-15 dark:opacity-30 overflow-hidden"
+    >
+        <div
+            class="relative w-[120vw] md:w-[800px] aspect-square md:-mr-32 md:-mb-32 flex items-center justify-center"
+        >
+            <HarmonicSystemSVG
+            />
+        </div>
+    </div>
+
+    <!-- Foreground Content Layer -->
+    <div
+        class="relative z-10 w-full min-h-screen flex flex-col pt-4 md:pt-8 pb-20 sm:px-4 md:px-12"
+    >
+        <!-- Reading Content Wrapper -->
+        <div
+            class="max-w-2xl mx-auto md:mx-0 w-full"
+        >
+            <!-- Header Area -->
+            <div>
+                <h1
+                    class="animate-cascade-header font-serif text-5xl md:text-7xl font-normal leading-none tracking-tight text-black dark:text-white mb-2"
+                >
+                    <DecryptedText
+                        client:idle
+                        text={SITE_CONFIG.author}
+                        speed={40}
+                        maxIterations={20}
+                        sequential={true}
+                        revealDirection="start"
+                        animateOn="view"
+                    />.
+                </h1>
+
+                <!-- Description -->
+                <p
+                    class="animate-cascade-description text-sm text-gray-500 italic mt-6 md:mt-8"
+                >
+                    {
+                        aboutFrontmatter.description
+                    }
+                </p>
+            </div>
+
+            <!-- About Section (LCP Element rendered smoothly) -->
+            <div class="animate-cascade-prose">
+                <div
+                    class="prose dark:prose-invert max-w-none prose-p:leading-relaxed prose-p:text-base text-gray-800 dark:text-gray-300 mt-12 space-y-6"
+                >
+                    <AboutContent
+                    />
+                </div>
+            </div>
+
+            <!-- Signature -->
+            <div class="signature-wrap animate-cascade-signature text-right mt-10">
+                <span
+                    class="signature-text group/sig relative inline-block italic font-serif text-gray-600 dark:text-gray-400 text-lg cursor-default select-none transition-all duration-500 ease-out hover:tracking-wider hover:text-black dark:hover:text-white"
+                >
+                    <span>
+                        {
+                            SITE_CONFIG.signature ||
+                                SITE_CONFIG.author
+                        }
+                    </span>
+                    <span
+                        class="absolute -bottom-1 left-0 w-full h-[1px] bg-current opacity-30 scale-x-0 group-hover/sig:scale-x-100 origin-left transition-transform duration-500 ease-out pointer-events-none"
+                    />
+                </span>
+            </div>
+
+            <!-- CTA Links -->
+            <div>
+                <div
+                    class="flex flex-col sm:flex-row gap-6 sm:gap-8 mt-16 md:mt-20"
+                >
+                    {
+                        SITE_CONFIG.homepage.links.map(
+                            (
+                                link,
+                            ) => (
+                                <a
+                                    href={
+                                        link.href
+                                    }
+                                    class="cascade-link-item group flex items-center gap-2 text-xs font-medium tracking-widest uppercase text-gray-500 hover:text-black dark:hover:text-white transition-colors"
+                                >
+                                    <span class="relative">
+                                        {
+                                            link.text
+                                        }
+                                        <span class="absolute -bottom-1 left-0 w-full h-[1px] bg-gray-500 scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300" />
+                                    </span>
+                                    <span class="transition-transform group-hover:translate-x-1">
+                                        →
+                                    </span>
+                                </a>
+                            ),
+                        )
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</Layout>
+
+<style>
+/* ==========================================================================
+   CASCADE ENTRANCE SYSTEM (Route A: Zero-JS, 60fps GPU Composited)
+   Restores cinema-grade staggered blur & elevation sequence
+   with ultra-smooth cubic-bezier spring easing, while protecting LCP.
+   ========================================================================== */
+
+@keyframes cascade-reveal {
+    0% {
+        opacity: 0;
+        filter: blur(8px);
+        transform: translateY(16px);
+    }
+    100% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translateY(0);
+    }
+}
+
+/* Specific keyframe for LCP prose: starts from 0.88 opacity with subtle lift
+   Ensures text is instantly recognized & painted by browser engine on frame 1,
+   while providing a gentle, natural settling motion to the eye */
+@keyframes cascade-prose-reveal {
+    0% {
+        opacity: 0.88;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-cascade-header {
+    animation: cascade-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+    will-change: opacity, transform, filter;
+}
+
+.animate-cascade-description {
+    animation: cascade-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+    will-change: opacity, transform, filter;
+}
+
+.animate-cascade-prose {
+    animation: cascade-prose-reveal 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+    will-change: opacity, transform;
+}
+
+.animate-cascade-signature {
+    animation: cascade-reveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+    will-change: opacity, transform, filter;
+}
+
+.cascade-link-item:nth-child(1) {
+    animation: cascade-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+    will-change: opacity, transform, filter;
+}
+
+.cascade-link-item:nth-child(2) {
+    animation: cascade-reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+    will-change: opacity, transform, filter;
+}
+
+/* Accessibility: gracefully disable motion when requested */
+@media (prefers-reduced-motion: reduce) {
+    .animate-cascade-header,
+    .animate-cascade-description,
+    .animate-cascade-prose,
+    .animate-cascade-signature,
+    .cascade-link-item {
+        animation: none !important;
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+        will-change: auto !important;
+    }
+    .signature-text {
+        transition: none !important;
+    }
+}
+</style>
