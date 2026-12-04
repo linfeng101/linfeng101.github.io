@@ -1,7 +1,9 @@
 ---
 title: 第一次构建
 description: 一篇用来验证发布流程的示例文章。
-date: '2026-12-03'
+pubDate: '2026-12-03'
+category: 站点记录
+depth: 入门
 published: true
 ---
 

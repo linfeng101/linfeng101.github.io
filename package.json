@@ -1,1 +1,52 @@
-{"name":"personal-blog","version":"0.1.0","private":true,"type":"module","engines":{"node":">=24.22.3 <25"},"scripts":{"dev":"astro dev --host 127.0.0.1","build":"astro build","test":"node --test","check":"npm run build && npm test","preview":"astro preview --host 127.0.0.1"},"dependencies":{"astro":"7.4.14"}}
+{
+  "name": "personal-blog",
+  "type": "module",
+  "version": "0.2.0",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "audit": "pnpm audit",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.3",
+    "@astrojs/mdx": "^8.1.0",
+    "@astrojs/react": "^7.1.0",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/playfair-display": "^5.3.0",
+    "@remixicon/react": "^4.9.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "7.4.14",
+    "framer-motion": "^14.4.0",
+    "gsap": "^3.15.0",
+    "katex": "^0.19.0",
+    "motion": "^14.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.11",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "gray-matter": "^4.0.3",
+    "hast-util-to-string": "^3.0.1",
+    "pagefind": "^1.5.2",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "unist-util-visit": "^5.1.0"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

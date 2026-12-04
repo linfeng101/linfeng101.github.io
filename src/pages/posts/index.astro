@@ -1,9 +1,10 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-const posts = (await getCollection('posts', ({ data }) => data.published)).sort((a,b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
+import Layout from "@/layouts/Layout.astro";
 ---
-<Base title="文章" description="个人博客文章目录。">
-  <h1>文章</h1>
-  {posts.length ? <ul class="listing">{posts.map(({ id, data }) => <li class="panel"><time datetime={data.date}>{data.date}</time><h2><a href={`/posts/${id}/`}>{data.title}</a></h2><p>{data.description}</p></li>)}</ul> : <p>暂时没有文章。</p>}
-</Base>
+<Layout title="文章归档 | 个人博客" description="旧文章目录的兼容入口。" canonicalPath="/blog/">
+    <article class="max-w-3xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">文章</h1>
+        <p class="mb-6">文章目录现已迁移至 <a class="underline" href="/blog/">Blog</a>。</p>
+        <a class="underline" href="/posts/hello/">第一次构建</a>
+    </article>
+</Layout>

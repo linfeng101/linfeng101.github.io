@@ -1,0 +1,7 @@
+---
+import { getEntry } from "astro:content";
+import Article from "../../blog/[...slug].astro";
+const entry = await getEntry("blog", "hello");
+if (!entry?.data.published) throw new Error("Missing published legacy article");
+---
+<Article entry={entry} extension=".md" prevPost={null} nextPost={null} compatibilityAlias />

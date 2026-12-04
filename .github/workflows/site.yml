@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, phase03/growing-galaxy]
   workflow_dispatch:
 env:
   ASTRO_TELEMETRY_DISABLED: "1"
@@ -20,9 +20,18 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: npm run check
+          package-manager-cache: false
+      - name: Install pinned pnpm
+        run: npm install --global --no-audit --no-fund pnpm@11.25.0
+      - name: Install locked dependencies
+        run: |
+          test "$(pnpm --version)" = "11.25.0"
+          pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: pnpm run build
+      - run: pnpm test
+      - name: Smoke-test static output
+        run: scripts/smoke.sh --dist dist
       - uses: actions/upload-pages-artifact@v4
         if: >-
           github.ref == 'refs/heads/main' &&
@@ -60,7 +69,7 @@ jobs:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           for attempt in 1 2 3; do
-            if scripts/smoke.sh "$SITE_URL"; then exit 0; fi
-            sleep 15
+            if scripts/smoke.sh --migration "$SITE_URL"; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 15; fi
           done
           exit 1
